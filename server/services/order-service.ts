@@ -26,11 +26,11 @@ async function nextOrderCode(tx: Tx, now: Date): Promise<string> {
   const period = periodOf(now);
   // Tambah 1 dalam satu perintah atomik; jika bulan belum ada, buat baris dengan nilai 1
   await tx.$executeRaw`
-    INSERT INTO OrderCounter (period, lastNumber) VALUES (${period}, 1)
-    ON DUPLICATE KEY UPDATE lastNumber = lastNumber + 1`;
+    INSERT INTO "OrderCounter" (period, "lastNumber") VALUES (${period}, 1)
+    ON CONFLICT (period) DO UPDATE SET "lastNumber" = "OrderCounter"."lastNumber" + 1`;
   // Baca nilainya; baris masih terkunci oleh transaksi ini sehingga tidak ada nomor kembar
   const rows = await tx.$queryRaw<{ lastNumber: number }[]>`
-    SELECT lastNumber FROM OrderCounter WHERE period = ${period} FOR UPDATE`;
+    SELECT "lastNumber" FROM "OrderCounter" WHERE period = ${period} FOR UPDATE`;
   return buildOrderCode(period, Number(rows[0].lastNumber));
 }
 

@@ -18,7 +18,7 @@ export async function changeOrderStatus(code: string, adminEmail: string, rawInp
 
   await db.$transaction(async (tx) => {
     // Kunci baris pesanan agar dua admin tidak mengubah status bersamaan
-    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE code = ${code} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE code = ${code} FOR UPDATE`;
     const order = await tx.order.findUnique({ where: { code } });
     if (!order) throw new AppError("Pesanan tidak ditemukan", 404);
 

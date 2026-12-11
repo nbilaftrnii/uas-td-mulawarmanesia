@@ -52,7 +52,7 @@ export async function updateAdmin(actorEmail: string, id: number, rawInput: unkn
 
   await db.$transaction(async (tx) => {
     // Kunci baris akun agar dua superadmin tidak saling menimpa
-    await tx.$queryRaw`SELECT id FROM AdminUser WHERE id = ${id} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "AdminUser" WHERE id = ${id} FOR UPDATE`;
     const target = await tx.adminUser.findUnique({ where: { id } });
     if (!target) throw new AppError("Akun tidak ditemukan", 404);
 

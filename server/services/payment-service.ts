@@ -98,7 +98,7 @@ export async function processPaymentWebhook(rawBody: string, signature: string):
     if (!payment) throw new AppError("Pembayaran tidak dikenal", 404);
 
     // 2. Kunci baris pesanan: webhook lain untuk pesanan ini harus menunggu
-    await tx.$queryRaw`SELECT id FROM \`Order\` WHERE id = ${payment.orderId} FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM "Order" WHERE id = ${payment.orderId} FOR UPDATE`;
 
     // 3. Baca ulang SETELAH terkunci. Jika sudah diproses, berhenti (idempoten).
     const current = await tx.payment.findUniqueOrThrow({ where: { id: payment.id } });
